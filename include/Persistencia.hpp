@@ -7,7 +7,7 @@
 
 class Persistencia {
 public:
-    static bool salvar(const Campeonato& campeonato, const std::string& caminho);
+    static void salvar(const Campeonato& campeonato, const std::string& caminho);
     static bool carregar(const std::string& caminho, Campeonato& campeonato);
 };
 

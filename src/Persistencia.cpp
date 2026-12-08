@@ -1,7 +1,9 @@
 #include "Persistencia.hpp"
 
+#include <cstdio>
 #include <fstream>
 #include <sstream>
+#include <stdexcept>
 #include <vector>
 
 #include "Partida.hpp"
@@ -35,10 +37,11 @@ bool separarCampos(const std::string& linha, char separador, std::vector<std::st
 
 }
 
-bool Persistencia::salvar(const Campeonato& campeonato, const std::string& caminho) {
-    std::ofstream saida(caminho.c_str());
+void Persistencia::salvar(const Campeonato& campeonato, const std::string& caminho) {
+    std::string temporario = caminho + ".tmp";
+    std::ofstream saida(temporario.c_str());
     if (!saida.is_open()) {
-        return false;
+        throw std::runtime_error("não foi possível salvar os dados");
     }
 
     saida << "C;" << (campeonato.comecou() ? 1 : 0) << ";"
@@ -60,7 +63,15 @@ bool Persistencia::salvar(const Campeonato& campeonato, const std::string& camin
               << partidas[i].killsB() << "\n";
     }
 
-    return true;
+    saida.close();
+    if (!saida.good()) {
+        std::remove(temporario.c_str());
+        throw std::runtime_error("não foi possível salvar os dados");
+    }
+    if (std::rename(temporario.c_str(), caminho.c_str()) != 0) {
+        std::remove(temporario.c_str());
+        throw std::runtime_error("não foi possível salvar os dados");
+    }
 }
 
 bool Persistencia::carregar(const std::string& caminho, Campeonato& campeonato) {
@@ -87,19 +98,19 @@ bool Persistencia::carregar(const std::string& caminho, Campeonato& campeonato) 
         std::vector<std::string> campos;
         separarCampos(linha, ';', campos);
         if (campos.empty()) {
-            return false;
+            throw std::runtime_error("arquivo de dados inválido");
         }
 
         if (campos[0] == "C") {
             if (campos.size() != 6) {
-                return false;
+                throw std::runtime_error("arquivo de dados inválido");
             }
             int comecouValor = 0;
             int acabouValor = 0;
             int semVencedorValor = 0;
             if (!lerInteiro(campos[1], comecouValor) || !lerInteiro(campos[2], acabouValor) ||
                 !lerInteiro(campos[3], semVencedorValor) || !lerInteiro(campos[4], totalPartidas)) {
-                return false;
+                throw std::runtime_error("arquivo de dados inválido");
             }
             comecou = (comecouValor != 0);
             acabou = (acabouValor != 0);
@@ -108,31 +119,31 @@ bool Persistencia::carregar(const std::string& caminho, Campeonato& campeonato) 
             temCabecalho = true;
         } else if (campos[0] == "T") {
             if (campos.size() != 4) {
-                return false;
+                throw std::runtime_error("arquivo de dados inválido");
             }
             int vitorias = 0;
             int kills = 0;
             if (!lerInteiro(campos[2], vitorias) || !lerInteiro(campos[3], kills)) {
-                return false;
+                throw std::runtime_error("arquivo de dados inválido");
             }
             times.push_back(Time(campos[1], vitorias, kills));
         } else if (campos[0] == "P") {
             if (campos.size() != 6) {
-                return false;
+                throw std::runtime_error("arquivo de dados inválido");
             }
             int killsA = 0;
             int killsB = 0;
             if (!lerInteiro(campos[4], killsA) || !lerInteiro(campos[5], killsB)) {
-                return false;
+                throw std::runtime_error("arquivo de dados inválido");
             }
             partidas.push_back(Partida(campos[1], campos[2], campos[3], killsA, killsB));
         } else {
-            return false;
+            throw std::runtime_error("arquivo de dados inválido");
         }
     }
 
     if (!temCabecalho) {
-        return false;
+        throw std::runtime_error("arquivo de dados inválido");
     }
 
     campeonato.restaurar(comecou, acabou, semVencedor, campeao, totalPartidas, times, partidas);

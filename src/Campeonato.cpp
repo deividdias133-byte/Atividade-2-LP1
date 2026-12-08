@@ -1,66 +1,67 @@
 #include "Campeonato.hpp"
 
 #include <algorithm>
+#include <stdexcept>
 #include <utility>
 
 Campeonato::Campeonato() : comecou_(false), acabou_(false), totalPartidas_(0) {
 }
 
-bool Campeonato::cadastrarTime(std::string nome) {
+void Campeonato::cadastrarTime(std::string nome) {
     if (comecou_) {
-        return false;
+        throw std::invalid_argument("o campeonato já começou");
     }
     if (times_.count(nome) > 0) {
-        return false;
+        throw std::invalid_argument("já existe um time com esse nome");
     }
     times_.insert(std::make_pair(nome, Time(nome)));
-    return true;
 }
 
-bool Campeonato::apagarTime(std::string nome) {
+void Campeonato::apagarTime(std::string nome) {
     if (comecou_) {
-        return false;
+        throw std::invalid_argument("o campeonato já começou");
     }
     std::map<std::string, Time>::iterator it = times_.find(nome);
     if (it == times_.end()) {
-        return false;
+        throw std::invalid_argument("time não existe");
     }
     times_.erase(it);
-    return true;
 }
 
-bool Campeonato::comecar() {
+void Campeonato::comecar() {
     int quantidade = static_cast<int>(times_.size());
     if (quantidade < 4 || quantidade > 10 || quantidade % 2 != 0) {
-        return false;
+        throw std::invalid_argument("o campeonato precisa de 4 a 10 times, em número par");
     }
     comecou_ = true;
     totalPartidas_ = quantidade * (quantidade - 1) / 2;
-    return true;
 }
 
 bool Campeonato::timeExiste(std::string nome) const {
     return times_.count(nome) > 0;
 }
 
-bool Campeonato::registrarResultado(std::string a, std::string b, std::string vencedor, int killsA, int killsB) {
-    if (!comecou_ || acabou_) {
-        return false;
+void Campeonato::registrarResultado(std::string a, std::string b, std::string vencedor, int killsA, int killsB) {
+    if (!comecou_) {
+        throw std::invalid_argument("o campeonato ainda não começou");
+    }
+    if (acabou_) {
+        throw std::invalid_argument("o campeonato já acabou");
     }
     if (a == b) {
-        return false;
+        throw std::invalid_argument("um time não pode jogar contra si mesmo");
     }
     if (!timeExiste(a) || !timeExiste(b)) {
-        return false;
+        throw std::invalid_argument("time não existe");
     }
     if (vencedor != a && vencedor != b) {
-        return false;
+        throw std::invalid_argument("o vencedor deve ser um dos dois times");
     }
     if (killsA < 0 || killsB < 0) {
-        return false;
+        throw std::invalid_argument("as kills não podem ser negativas");
     }
     if (killsA == killsB) {
-        return false;
+        throw std::invalid_argument("a partida não pode terminar empatada");
     }
 
     std::string chave;
@@ -70,7 +71,7 @@ bool Campeonato::registrarResultado(std::string a, std::string b, std::string ve
         chave = b + "|" + a;
     }
     if (confrontos_.count(chave) > 0) {
-        return false;
+        throw std::invalid_argument("esse confronto já aconteceu");
     }
 
     std::map<std::string, Time>::iterator itA = times_.find(a);
@@ -84,7 +85,6 @@ bool Campeonato::registrarResultado(std::string a, std::string b, std::string ve
     if (static_cast<int>(partidas_.size()) == totalPartidas_) {
         acabou_ = true;
     }
-    return true;
 }
 
 bool Campeonato::comecou() const {
@@ -130,16 +130,21 @@ bool Campeonato::precisaDesempate() const {
     return quantidadeNoPrimeiroLugar() == 2;
 }
 
-bool Campeonato::registrarDesempate(std::string vencedor) {
+void Campeonato::registrarDesempate(std::string vencedor) {
+    if (!acabou_) {
+        throw std::invalid_argument("o campeonato ainda não acabou");
+    }
+    if (encerradoSemVencedor()) {
+        throw std::invalid_argument("campeonato encerrado sem vencedor");
+    }
     if (!precisaDesempate()) {
-        return false;
+        throw std::invalid_argument("não há desempate pendente");
     }
     std::vector<Time> tabela = classificacao();
     if (tabela[0].nome() != vencedor && tabela[1].nome() != vencedor) {
-        return false;
+        throw std::invalid_argument("o vencedor deve ser um dos times empatados");
     }
     campeao_ = vencedor;
-    return true;
 }
 
 bool Campeonato::encerradoSemVencedor() const {
@@ -163,7 +168,7 @@ std::string Campeonato::campeao() const {
     return tabela[0].nome();
 }
 
-bool Campeonato::encerrar() {
+void Campeonato::encerrar() {
     times_.clear();
     partidas_.clear();
     confrontos_.clear();
@@ -171,7 +176,6 @@ bool Campeonato::encerrar() {
     acabou_ = false;
     totalPartidas_ = 0;
     campeao_.clear();
-    return true;
 }
 
 int Campeonato::totalPartidas() const {

@@ -13,12 +13,12 @@ class Campeonato {
 public:
     Campeonato();
 
-    bool cadastrarTime(std::string nome);
-    bool apagarTime(std::string nome);
-    bool comecar();
+    void cadastrarTime(std::string nome);
+    void apagarTime(std::string nome);
+    void comecar();
 
     bool timeExiste(std::string nome) const;
-    bool registrarResultado(std::string a, std::string b, std::string vencedor, int killsA, int killsB);
+    void registrarResultado(std::string a, std::string b, std::string vencedor, int killsA, int killsB);
 
     bool comecou() const;
     bool acabou() const;
@@ -26,10 +26,10 @@ public:
     std::vector<Partida> resultados() const;
 
     bool precisaDesempate() const;
-    bool registrarDesempate(std::string vencedor);
+    void registrarDesempate(std::string vencedor);
     bool encerradoSemVencedor() const;
     std::string campeao() const;
-    bool encerrar();
+    void encerrar();
 
     int totalPartidas() const;
     bool semVencedor() const;
