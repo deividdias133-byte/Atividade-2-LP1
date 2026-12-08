@@ -1,0 +1,8 @@
+sistema
+sistema.exe
+*.o
+*.db
+.DS_Store
+
+# dados gerados pelo programa (salvos automaticamente)
+dados.txt
