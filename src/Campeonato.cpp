@@ -8,6 +8,9 @@ Campeonato::Campeonato() : comecou_(false), acabou_(false), totalPartidas_(0) {
 }
 
 void Campeonato::cadastrarTime(std::string nome) {
+    if (nome.empty() || nome.find(';') != std::string::npos) {
+        throw std::invalid_argument("nome de time inválido: não pode ser vazio nem conter ';'");
+    }
     if (comecou_) {
         throw std::invalid_argument("o campeonato já começou");
     }
