@@ -173,3 +173,46 @@ bool Campeonato::encerrar() {
     campeao_.clear();
     return true;
 }
+
+int Campeonato::totalPartidas() const {
+    return totalPartidas_;
+}
+
+bool Campeonato::semVencedor() const {
+    return encerradoSemVencedor();
+}
+
+void Campeonato::restaurar(bool comecou, bool acabou, bool semVencedor, const std::string& campeao,
+                           int totalPartidas, const std::vector<Time>& times,
+                           const std::vector<Partida>& partidas) {
+    times_.clear();
+    partidas_.clear();
+    confrontos_.clear();
+    comecou_ = comecou;
+    acabou_ = acabou;
+    totalPartidas_ = totalPartidas;
+    campeao_.clear();
+
+    for (std::size_t i = 0; i < times.size(); ++i) {
+        times_.insert(std::make_pair(times[i].nome(), times[i]));
+    }
+
+    for (std::size_t i = 0; i < partidas.size(); ++i) {
+        partidas_.push_back(partidas[i]);
+        std::string a = partidas[i].timeA();
+        std::string b = partidas[i].timeB();
+        std::string chave;
+        if (a < b) {
+            chave = a + "|" + b;
+        } else {
+            chave = b + "|" + a;
+        }
+        confrontos_.insert(chave);
+    }
+
+    if (semVencedor) {
+        campeao_.clear();
+    } else {
+        campeao_ = campeao;
+    }
+}

@@ -31,6 +31,12 @@ public:
     std::string campeao() const;
     bool encerrar();
 
+    int totalPartidas() const;
+    bool semVencedor() const;
+    void restaurar(bool comecou, bool acabou, bool semVencedor, const std::string& campeao,
+                   int totalPartidas, const std::vector<Time>& times,
+                   const std::vector<Partida>& partidas);
+
 private:
     int quantidadeNoPrimeiroLugar() const;
 

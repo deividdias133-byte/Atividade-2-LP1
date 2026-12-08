@@ -3,6 +3,10 @@
 Time::Time(std::string nome) : nome_(nome), vitorias_(0), kills_(0) {
 }
 
+Time::Time(std::string nome, int vitorias, int kills)
+    : nome_(nome), vitorias_(vitorias), kills_(kills) {
+}
+
 std::string Time::nome() const {
     return nome_;
 }

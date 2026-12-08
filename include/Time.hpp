@@ -6,6 +6,7 @@
 class Time {
 public:
     Time(std::string nome);
+    Time(std::string nome, int vitorias, int kills);
 
     std::string nome() const;
     int vitorias() const;

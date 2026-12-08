@@ -3,7 +3,8 @@
 Atividade da Unidade 2 de Linguagem de Programação I. Leia `ENUNCIADO.md`
 antes de começar.
 
-Uma frase dizendo o que o sistema faz. A descrição completa está em
+O sistema organiza campeonatos de FPS, cadastrando times, registrando
+partidas e mostrando a tabela e o campeão. A descrição completa está em
 `DESCRICAO.md`.
 
 ## Arquivos
@@ -46,9 +47,20 @@ estiver escrito aqui.
 
 ## Como usei a IA
 
-Escreva com as suas palavras:
-
 - Modelo usado: Big Pickle
 - Um pedido que deu certo, e por que você acha que deu certo: O pedido das etapas aos poucos. Deu certo por que usei o prompt do pdf e também por que a descrição estava bem montada, logo veio um plano bem estruturado.
 - Um pedido que deu errado, o que veio errado e como você mudou o pedido: um pedido de interface, toda vez que eu peço uma interface para o programa acho erros, logo deixei o programa apenas com comandos e com um comando <ajuda> para poder mostrar os comandos.
 - Uma coisa que a IA sugeriu e você recusou, e por quê: Ela sugeriu um menu depois do código feito, recusei por quê  não vale a pena fazer isso depois de ter feito por comandos.
+
+# Evolução
+## Arquivo
+- O que pedi à IA: criar uma classe `Persistencia` para salvar/carregar o campeonato em arquivo texto (`dados.txt`), automático, e ajustar o plano para salvar só ao sair (antes o plano previa salvar após cada comando).
+- O que encontrei ao ler o código (ela fez o que eu pedi? algo veio
+diferente?): criou `Persistencia.hpp/.cpp` com `salvar` e `carregar` (retornam `bool`). O formato ficou por linha: `C;comecou;acabou;semVencedor;totalPartidas;campeao`, `T;nome;vitorias;kills`, `P;timeA;timeB;vencedor;killsA;killsB`. No `main` carrega no início (`Persistencia::carregar("dados.txt", campeonato)`) e salva uma vez ao sair (`Persistencia::salvar(...)`), sem opção nova no menu. O `set` de confrontos não é salvo: no carregar o `restaurar` recria ele a partir das partidas. Se `dados.txt` não existe, o `carregar` falha e o programa começa vazio (sem erro).
+## Exceções
+- O que pedi à IA:
+- O que encontrei ao ler o código (onde lança, onde trata, o que o usuário vê):
+## Revisão
+- O que a IA apontou, e os dois problemas que corrigi:
+- Um problema que a IA apontou e eu não corrigi, e por quê (ou, se ela só
+acertou, uma coisa que ela errou):
